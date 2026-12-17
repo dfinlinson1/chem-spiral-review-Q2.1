@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemistry Spiral Review A</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .option-card {
+      transition: all 0.18s ease-in-out;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Progress Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <!-- Flask Icon SVG -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6" />
+              <path d="M10 3v6.4l-4.6 7.7A2 2 0 0 0 7.1 20h9.8a2 2 0 0 0 1.7-2.9L14 9.4V3" />
+              <path d="M8.5 14h7" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Chemistry Spiral Review A</h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">15-Question Interactive Practice</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-semibold">
+            Score: <span id="scoreDisplay">0</span> / 15
+          </div>
+          <button id="restartTopBtn" type="button" class="text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span id="progressLabel">Question 1 of 15</span>
+          <span id="progressPercent">0% Completed</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Quiz Card View -->
+    <section id="quizSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 fade-in">
+      <!-- Question Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span id="qBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+          Question 1
+        </span>
+        <span id="qTopic" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Atomic Structure
+        </span>
+      </div>
+
+      <!-- Question Prompt -->
+      <h2 id="qPrompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-5"></h2>
+
+      <!-- Optional Visual / SVG Container -->
+      <div id="qVisual" class="mb-6 hidden"></div>
+
+      <!-- Dynamic Answer Input Area -->
+      <div id="qOptions" class="space-y-3"></div>
+
+      <!-- Instant Feedback Box -->
+      <div id="feedbackBox" class="mt-6 hidden rounded-xl p-4 border fade-in">
+        <div class="flex items-start gap-3">
+          <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="font-bold text-sm sm:text-base"></p>
+            <p id="feedbackText" class="text-sm mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          ← Previous
+        </button>
+
+        <div class="flex items-center gap-3">
+          <button id="checkBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-sm transition">
+            Check Answer
+          </button>
+          <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 shadow-sm transition hidden">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary & Review Mode Section -->
+    <section id="summarySection" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Review Complete!</h2>
+        <p class="text-slate-500 mt-1">Here is how you performed on Chemistry Spiral Review A.</p>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-semibold uppercase text-slate-500">Score</div>
+            <div id="finalScore" class="text-2xl font-extrabold text-indigo-600 mt-1">0 / 15</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-semibold uppercase text-slate-500">Accuracy</div>
+            <div id="finalPercent" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-semibold uppercase text-slate-500">Status</div>
+            <div id="finalMessage" class="text-lg font-bold text-slate-800 mt-1.5">Great job!</div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="toggleReviewBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-sm transition">
+            Review All Answers
+          </button>
+          <button id="retakeBtn" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            Retake Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Review List -->
+      <div id="reviewList" class="hidden space-y-4"></div>
+    </section>
+
+    <!-- Custom In-App Message Toast (No alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+  </main>
+
+  <script>
+    // --- Reusable SVG Generators ---
+
+    function svgIsotopeAs() {
+      return `
+        <div class="flex justify-center bg-slate-50 border border-slate-200 rounded-xl p-6">
+          <svg viewBox="0 0 260 130" class="w-56 sm:w-64 h-auto" aria-label="Arsenic-80 ion with 3 minus charge">
+            <text x="68" y="54" text-anchor="end" font-family="Inter, sans-serif" font-size="44" font-weight="800" fill="#0f172a">80</text>
+            <text x="68" y="106" text-anchor="end" font-family="Inter, sans-serif" font-size="44" font-weight="800" fill="#0f172a">33</text>
+            <text x="76" y="100" font-family="Inter, sans-serif" font-size="92" font-weight="800" fill="#0f172a">As</text>
+            <text x="195" y="48" font-family="Inter, sans-serif" font-size="38" font-weight="800" fill="#dc2626">3−</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function svgLewisCard(symbol, dots) {
+      const circles = dots.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="8" fill="#ef4444" />`).join('');
+      return `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto" aria-label="Lewis dot diagram for ${symbol}">
+          <rect x="4" y="4" width="112" height="112" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+          <text x="60" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="52" font-weight="800" fill="#4c1d95">${symbol}</text>
+          ${circles}
+        </svg>
+      `;
+    }
+
+    function svgFormulaLarge(main, sub) {
+      return `
+        <div class="flex justify-center bg-slate-50 border border-slate-200 rounded-xl p-6">
+          <svg viewBox="0 0 260 110" class="w-56 sm:w-64 h-auto" aria-label="Chemical formula ${main}${sub}">
+            <text x="130" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="68" font-weight="800" fill="#0f172a">
+              ${main}<tspan font-size="42" dy="16">${sub}</tspan>
+            </text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function svgFormulaCard(parts) {
+      // Render formula using HTML/flexbox baseline alignment so C, H, and subscripts sit cleanly on the exact same baseline
+      const html = parts.map(p =>
+        p.sub
+          ? `<sub class="text-2xl sm:text-3xl font-extrabold leading-none ml-0.5 mr-0.5" style="vertical-align: -0.22em;">${p.text}</sub>`
+          : `<span class="text-4xl sm:text-5xl font-extrabold leading-none">${p.text}</span>`
+      ).join('');
+      return `
+        <div class="w-28 h-20 sm:w-32 sm:h-24 mx-auto flex items-baseline justify-center pt-5 text-slate-900 select-none" aria-label="Chemical formula option">
+          ${html}
+        </div>
+      `;
+    }
+
+    function svgEMSpectrum() {
+      return `
+        <div class="overflow-x-auto bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 text-center">Electromagnetic Spectrum Reference Chart</p>
+          <svg viewBox="0 0 700 185" class="w-full max-w-2xl mx-auto h-auto" aria-label="Electromagnetic spectrum chart showing wavelength, frequency, and energy trends">
+            <defs>
+              <linearGradient id="emGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="18%" stop-color="#475569"/>
+                <stop offset="36%" stop-color="#ef4444"/>
+                <stop offset="44%" stop-color="#f97316"/>
+                <stop offset="48%" stop-color="#eab308"/>
+                <stop offset="52%" stop-color="#22c55e"/>
+                <stop offset="56%" stop-color="#3b82f6"/>
+                <stop offset="60%" stop-color="#8b5cf6"/>
+                <stop offset="72%" stop-color="#6d28d9"/>
+                <stop offset="86%" stop-color="#312e81"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <!-- Top Trend Arrows -->
+            <line x1="30" y1="22" x2="670" y2="22" stroke="#0f172a" stroke-width="2" />
+            <polygon points="30,22 40,17 40,27" fill="#0f172a"/>
+            <text x="160" y="14" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#334155">← Longer Wavelength (λ)</text>
+            <polygon points="670,22 660,17 660,27" fill="#0f172a"/>
+            <text x="530" y="14" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#4f46e5">Higher Frequency &amp; Energy →</text>
+
+            <!-- Spectrum Color Bar -->
+            <rect x="20" y="42" width="660" height="44" rx="8" fill="url(#emGrad)" />
+
+            <!-- Divider Lines -->
+            <line x1="115" y1="42" x2="115" y2="86" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="215" y1="42" x2="215" y2="86" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="310" y1="42" x2="310" y2="86" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="415" y1="42" x2="415" y2="86" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="505" y1="42" x2="505" y2="86" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="595" y1="42" x2="595" y2="86" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+            <!-- Region Labels -->
+            <text x="67" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Radio</text>
+            <text x="165" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Microwaves</text>
+            <text x="262" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Infrared</text>
+            <text x="362" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Visible</text>
+            <text x="362" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#64748b">(ROYGBIV)</text>
+            <text x="460" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Ultraviolet</text>
+            <text x="550" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">X-rays</text>
+            <text x="638" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Gamma</text>
+
+            <!-- Wave Sketch -->
+            <path d="M 25 152 Q 55 128 85 152 T 145 152 Q 165 130 185 152 T 225 152 Q 238 130 251 152 T 277 152 Q 287 132 297 152 T 317 152 Q 325 132 333 152 T 349 152 Q 355 132 361 152 T 373 152 Q 379 132 385 152 T 397 152 Q 402 132 407 152 T 417 152 T 427 152 T 437 152 T 447 152 T 457 152 T 467 152 T 477 152 T 487 152 T 497 152 T 507 152 T 517 152 T 527 152 T 537 152 T 547 152 T 557 152 T 567 152 T 577 152 T 587 152 T 597 152 T 607 152 T 617 152 T 627 152 T 637 152 T 647 152 T 657 152 T 667 152 T 677 152"
+              fill="none" stroke="#4f46e5" stroke-width="2" />
+            <text x="350" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Low Energy / Long Wavelength  ←  →  High Energy / Short Wavelength</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function svgPeriodicTableReference() {
+      // Compact Periodic Table (Periods 1-4, Groups 1-18) highlighting B (5), O (8), and Cu (29)
+      const cell = (col, row, num, sym, bg = '#ffffff', border = '#cbd5e1', textCol = '#0f172a') => {
+        const x = 16 + (col - 1) * 37;
+        const y = 26 + (row - 1) * 37;
+        return `
+          <g>
+            <rect x="${x}" y="${y}" width="34" height="34" rx="4" fill="${bg}" stroke="${border}" stroke-width="1.2" />
+            <text x="${x + 4}" y="${y + 11}" font-family="Inter, sans-serif" font-size="7.5" font-weight="600" fill="#475569">${num}</text>
+            <text x="${x + 17}" y="${y + 25}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="800" fill="${textCol}">${sym}</text>
+          </g>
+        `;
+      };
+
+      const elements = [
+        // Period 1
+        [1, 1, 1, 'H', '#e0f2fe'], [18, 1, 2, 'He', '#f1f5f9'],
+        // Period 2
+        [1, 2, 3, 'Li', '#fef3c7'], [2, 2, 4, 'Be', '#fef3c7'],
+        [13, 2, 5, 'B', '#ddd6fe', '#7c3aed', '#4c1d95'],
+        [14, 2, 6, 'C', '#e0f2fe'], [15, 2, 7, 'N', '#e0f2fe'],
+        [16, 2, 8, 'O', '#fee2e2', '#dc2626', '#991b1b'],
+        [17, 2, 9, 'F', '#dcfce7'], [18, 2, 10, 'Ne', '#f1f5f9'],
+        // Period 3
+        [1, 3, 11, 'Na', '#fef3c7'], [2, 3, 12, 'Mg', '#fef3c7'],
+        [13, 3, 13, 'Al', '#f1f5f9'], [14, 3, 14, 'Si', '#e0e7ff'],
+        [15, 3, 15, 'P', '#e0f2fe'], [16, 3, 16, 'S', '#e0f2fe'],
+        [17, 3, 17, 'Cl', '#dcfce7'], [18, 3, 18, 'Ar', '#f1f5f9'],
+        // Period 4
+        [1, 4, 19, 'K', '#fef3c7'], [2, 4, 20, 'Ca', '#fef3c7'],
+        [3, 4, 21, 'Sc'], [4, 4, 22, 'Ti'], [5, 4, 23, 'V'], [6, 4, 24, 'Cr'],
+        [7, 4, 25, 'Mn'], [8, 4, 26, 'Fe'], [9, 4, 27, 'Co'], [10, 4, 28, 'Ni'],
+        [11, 4, 29, 'Cu', '#fef08a', '#ca8a04', '#713f12'],
+        [12, 4, 30, 'Zn'], [13, 4, 31, 'Ga', '#f1f5f9'], [14, 4, 32, 'Ge', '#e0e7ff'],
+        [15, 4, 33, 'As', '#e0e7ff'], [16, 4, 34, 'Se', '#e0f2fe'],
+        [17, 4, 35, 'Br', '#dcfce7'], [18, 4, 36, 'Kr', '#f1f5f9']
+      ];
+
+      const groupLabels = Array.from({ length: 18 }, (_, i) => {
+        const x = 16 + i * 37 + 17;
+        return `<text x="${x}" y="17" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" fill="#64748b">${i + 1}</text>`;
+      }).join('');
+
+      return `
+        <details class="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden group">
+          <summary class="cursor-pointer px-4 py-2.5 bg-slate-100 hover:bg-slate-200/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between select-none transition">
+            <span>🧪 Toggle Periodic Table Reference (Periods 1–4)</span>
+            <span class="text-slate-400 text-xs font-medium group-open:hidden">Show</span>
+            <span class="text-slate-400 text-xs font-medium hidden group-open:inline">Hide</span>
+          </summary>
+          <div class="p-3 overflow-x-auto bg-slate-50">
+            <svg viewBox="0 0 698 182" class="w-full min-w-[580px] h-auto" aria-label="Compact Periodic Table showing Groups 1 to 18 and Periods 1 to 4">
+              ${groupLabels}
+              ${elements.map(e => cell(...e)).join('')}
+            </svg>
+            <p class="text-[11px] text-slate-500 mt-2 text-center">
+              Tip: Group 13 = 3 valence e⁻ (B) • Group 16 = 6 valence e⁻ (O) • Atomic # = # of electrons in a neutral atom (Ni = 28, Cu = 29).
+            </p>
+          </div>
+        </details>
+      `;
+    }
+
+    function svgDensityFormulaCard() {
+      return `
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
+          <div class="bg-white border border-indigo-100 rounded-lg px-4 py-2 shadow-sm font-extrabold text-indigo-700 text-lg tracking-wide">
+            D = m / V
+          </div>
+          <div class="text-sm text-indigo-900 font-medium">
+            <span class="font-bold">Density Formula:</span> Density = Mass (g) ÷ Volume (mL or cm³)
+          </div>
+        </div>
+      `;
+    }
+
+    function svgPolyatomicIonsChart() {
+      const ions = [
+        ["Ammonium", "NH₄⁺", "1+"],
+        ["Hydroxide", "OH⁻", "1−"],
+        ["Nitrate", "NO₃⁻", "1−"],
+        ["Nitrite", "NO₂⁻", "1−"],
+        ["Chlorate", "ClO₃⁻", "1−"],
+        ["Acetate", "C₂H₃O₂⁻", "1−"],
+        ["Carbonate", "CO₃²⁻", "2−"],
+        ["Sulfate", "SO₄²⁻", "2−"],
+        ["Sulfite", "SO₃²⁻", "2−"],
+        ["Phosphate", "PO₄³⁻", "3−"]
+      ];
+      const rows = ions.map(([name, formula, charge]) => `
+        <tr class="border-t border-slate-200 hover:bg-indigo-50/40 transition">
+          <td class="px-3 py-2 font-semibold text-slate-800">${name}</td>
+          <td class="px-3 py-2 font-bold text-indigo-700">${formula}</td>
+          <td class="px-3 py-2 text-slate-600 font-medium">${charge}</td>
+        </tr>
+      `).join('');
+      return `
+        <details class="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden group" open>
+          <summary class="cursor-pointer px-4 py-2.5 bg-slate-100 hover:bg-slate-200/70 text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-between select-none transition">
+            <span>📋 Polyatomic Ions Reference Chart</span>
+            <span class="text-slate-400 text-xs font-medium group-open:hidden">Show</span>
+            <span class="text-slate-400 text-xs font-medium hidden group-open:inline">Hide</span>
+          </summary>
+          <div class="p-3 overflow-x-auto bg-slate-50">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse bg-white rounded-lg overflow-hidden border border-slate-200">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] tracking-wider">
+                  <th class="px-3 py-2 font-bold">Ion Name</th>
+                  <th class="px-3 py-2 font-bold">Formula</th>
+                  <th class="px-3 py-2 font-bold">Charge</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </details>
+      `;
+    }
+
+    function svgOrbitalDiagram() {
+      const box = (x, y, fill, stroke, arrows) => {
+        let arrowSvg = '';
+        if (arrows === 2) {
+          arrowSvg = `
+            <path d="M${x + 15} ${y + 36} V${y + 10} l-5 7" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M${x + 27} ${y + 10} V${y + 36} l5 -7" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          `;
+        } else if (arrows === 1) {
+          arrowSvg = `
+            <path d="M${x + 21} ${y + 36} V${y + 10} l-5 7" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          `;
+        }
+        return `<rect x="${x}" y="${y}" width="42" height="46" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2.4" />${arrowSvg}`;
+      };
+
+      let out = `
+        <div class="overflow-x-auto bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-center">
+          <svg viewBox="0 0 540 290" class="w-full max-w-xl h-auto" aria-label="Orbital diagram">
+            <!-- s sublevels (blue) -->
+            <text x="34" y="42" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">5s</text>
+            ${box(44, 14, '#e0f2fe', '#0284c7', 0)}
+
+            <text x="34" y="96" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">4s</text>
+            ${box(44, 68, '#bae6fd', '#0284c7', 1)}
+
+            <text x="34" y="150" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">3s</text>
+            ${box(44, 122, '#bae6fd', '#0284c7', 2)}
+
+            <text x="34" y="204" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">2s</text>
+            ${box(44, 176, '#bae6fd', '#0284c7', 2)}
+
+            <text x="34" y="258" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">1s</text>
+            ${box(44, 230, '#bae6fd', '#0284c7', 2)}
+
+            <!-- p sublevels (pink) -->
+            <text x="128" y="96" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">4p</text>
+            ${box(138, 68, '#fce7f3', '#db2777', 0)}
+            ${box(186, 68, '#fce7f3', '#db2777', 0)}
+            ${box(234, 68, '#fce7f3', '#db2777', 0)}
+
+            <text x="128" y="150" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">3p</text>
+            ${box(138, 122, '#fbcfe8', '#db2777', 2)}
+            ${box(186, 122, '#fbcfe8', '#db2777', 2)}
+            ${box(234, 122, '#fbcfe8', '#db2777', 2)}
+
+            <text x="128" y="204" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">2p</text>
+            ${box(138, 176, '#fbcfe8', '#db2777', 2)}
+            ${box(186, 176, '#fbcfe8', '#db2777', 2)}
+            ${box(234, 176, '#fbcfe8', '#db2777', 2)}
+
+            <!-- d sublevel (yellow) -->
+            <text x="316" y="124" text-anchor="end" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#334155">3d</text>
+            ${box(326, 96, '#fef08a', '#ca8a04', 2)}
+            ${box(372, 96, '#fef08a', '#ca8a04', 2)}
+            ${box(418, 96, '#fef08a', '#ca8a04', 2)}
+            ${box(464, 96, '#fef08a', '#ca8a04', 2)}
+            ${box(510 - 18, 96, '#fef08a', '#ca8a04', 1)}
+          </svg>
+        </div>
+      `;
+      // Fix slight spacing on last d box
+      return out.replace('510 - 18', '492').replace('464', '452').replace('418', '412').replace('372', '372').replace('326', '332').replace('viewBox="0 0 540 290"', 'viewBox="0 0 555 290"');
+    }
+
+    // --- 15 Questions Data ---
+    const questions = [
+      {
+        id: 1,
+        topic: "Atomic Structure",
+        type: "multi-numeric",
+        prompt: "Identify the number of protons, neutrons, and electrons for this ion (⁸⁰₃₃As³⁻).",
+        visual: svgIsotopeAs(),
+        fields: [
+          { key: "protons", label: "Protons", correct: "33" },
+          { key: "neutrons", label: "Neutrons", correct: "47" },
+          { key: "electrons", label: "Electrons", correct: "36" }
+        ],
+        explanation: "Protons = atomic number (33). Neutrons = mass number − atomic number (80 − 33 = 47). Because the ion has a 3− charge, it gained 3 electrons (33 + 3 = 36)."
+      },
+      {
+        id: 2,
+        topic: "Density",
+        type: "mcq",
+        prompt: "A metal sample has a mass of 45.0 g and displaces 15.0 mL of water in a graduated cylinder. What is the density of the metal?",
+        visual: svgDensityFormulaCard(),
+        options: ["3.0 g/mL", "0.33 g/mL", "30.0 g/mL", "675 g/mL"],
+        correct: 0,
+        explanation: "Density = Mass ÷ Volume. D = 45.0 g ÷ 15.0 mL = 3.0 g/mL."
+      },
+      {
+        id: 3,
+        topic: "Covalent Bonding",
+        type: "mcq",
+        prompt: "What type of covalent bond forms in the diatomic nitrogen molecule (N₂)?",
+        options: ["Single bond", "Double bond", "Triple bond", "Ionic bond"],
+        correct: 2,
+        explanation: "Each nitrogen atom has 5 valence electrons and needs 3 more to complete its octet. The two nitrogen atoms share 3 pairs of electrons, forming a triple covalent bond (N≡N)."
+      },
+      {
+        id: 4,
+        topic: "Electromagnetic Spectrum",
+        type: "mcq",
+        prompt: "Which electromagnetic radiation has the HIGHER ENERGY?",
+        visual: svgEMSpectrum(),
+        options: ["ultraviolet rays", "visible light", "infrared light", "microwaves"],
+        correct: 0,
+        explanation: "Energy increases with frequency. Ultraviolet rays have a higher frequency and shorter wavelength than visible light, infrared light, or microwaves."
+      },
+      {
+        id: 5,
+        topic: "Electromagnetic Spectrum",
+        type: "mcq",
+        prompt: "Which electromagnetic radiation has the HIGHER ENERGY?",
+        visual: svgEMSpectrum(),
+        options: ["red light", "blue light", "orange light", "violet light"],
+        correct: 3,
+        explanation: "In the visible spectrum (ROYGBIV), violet light has the highest frequency and shortest wavelength, giving it the highest energy."
+      },
+      {
+        id: 6,
+        topic: "Covalent Bonding",
+        type: "mcq",
+        prompt: "What type of covalent bond forms in the diatomic oxygen molecule (O₂)?",
+        options: ["Single bond", "Double bond", "Triple bond", "Ionic bond"],
+        correct: 1,
+        explanation: "Each oxygen atom has 6 valence electrons and needs 2 more to complete its octet. The two oxygen atoms share 2 pairs of electrons, forming a double covalent bond (O=O)."
+      },
+      {
+        id: 6,
+        topic: "Electromagnetic Spectrum",
+        type: "mcq",
+        prompt: "Which electromagnetic radiation has the HIGHER ENERGY?",
+        options: ["x-rays", "microwaves", "radio waves", "visible light"],
+        correct: 0,
+        explanation: "X-rays lie near the high-energy end of the electromagnetic spectrum, far above visible light, microwaves, and radio waves."
+      },
+      {
+        id: 7,
+        topic: "Lewis Dot Diagrams",
+        type: "svg-mcq",
+        prompt: "Which is a correct Lewis dot diagram for a neutral atom of BORON?",
+        visual: svgPeriodicTableReference(),
+        options: [
+          {
+            label: "Option A",
+            svg: svgLewisCard("B", [[60, 22], [22, 60], [98, 60]])
+          },
+          {
+            label: "Option B",
+            svg: svgLewisCard("B", [[22, 48], [22, 72], [60, 22]])
+          },
+          {
+            label: "Option C",
+            svg: svgLewisCard("B", [[60, 22], [22, 48], [22, 72], [98, 48], [98, 72]])
+          },
+          {
+            label: "Option D",
+            svg: svgLewisCard("B", [[48, 22], [72, 22], [22, 48], [22, 72], [98, 48], [98, 72], [48, 98], [72, 98]])
+          }
+        ],
+        correct: 0,
+        explanation: "Boron (Group 13) has 3 valence electrons. Each dot is placed singly around the symbol before pairing up."
+      },
+      {
+        id: 8,
+        topic: "Lewis Dot Diagrams",
+        type: "svg-mcq",
+        prompt: "Which is a correct Lewis dot diagram for a neutral atom of OXYGEN?",
+        visual: svgPeriodicTableReference(),
+        options: [
+          {
+            label: "Option A",
+            svg: svgLewisCard("O", [[22, 48], [22, 72], [98, 48], [98, 72], [60, 22], [60, 98]])
+          },
+          {
+            label: "Option B",
+            svg: svgLewisCard("O", [[22, 48], [22, 72], [98, 48], [98, 72], [48, 98], [72, 98]])
+          },
+          {
+            label: "Option C",
+            svg: svgLewisCard("O", [[48, 22], [72, 22], [22, 48], [22, 72], [98, 48], [98, 72], [48, 98], [72, 98]])
+          },
+          {
+            label: "Option D",
+            svg: svgLewisCard("O", [[22, 60], [98, 60]])
+          }
+        ],
+        correct: 0,
+        explanation: "Oxygen (Group 16) has 6 valence electrons: two pairs and two single electrons around the symbol (Hund's rule)."
+      },
+      {
+        id: 9,
+        topic: "Chemical Nomenclature",
+        type: "mcq",
+        prompt: "Choose the correct name for this chemical formula: MgF₂.",
+        visual: svgFormulaLarge("MgF", "2"),
+        options: ["magnesium fluoride", "monmagnesium difluoride", "magnesium difluoride", "magnesium fluorate"],
+        correct: 0,
+        explanation: "MgF₂ is an ionic compound (metal + nonmetal), so prefixes are not used. It is named magnesium fluoride."
+      },
+      {
+        id: 10,
+        topic: "Chemical Nomenclature",
+        type: "mcq",
+        prompt: "Choose the correct name for this chemical formula: NCl₃.",
+        options: ["nitrogen trichloride", "nitrogen chloride", "mononitrogen trichloride", "nitrogen trichlorite"],
+        correct: 0,
+        explanation: "NCl₃ is a covalent compound (two nonmetals). Use prefixes (tri- for 3 chlorines), omitting 'mono-' on the first element."
+      },
+      {
+        id: 11,
+        topic: "Chemical Nomenclature",
+        type: "mcq",
+        prompt: "Choose the correct name for this chemical formula: KOH.",
+        visual: svgPolyatomicIonsChart(),
+        options: ["potassium hydroxide", "potassium oxygen hydride", "monopotassium hydroxide", "potassium monoxide hydride"],
+        correct: 0,
+        explanation: "KOH is an ionic compound containing the potassium cation (K⁺) and the polyatomic hydroxide anion (OH⁻)."
+      },
+      {
+        id: 12,
+        topic: "Chemical Formulas",
+        type: "svg-mcq",
+        prompt: "Choose the correct chemical formula for dicarbon hexahydride.",
+        options: [
+          { label: "Option A", svg: svgFormulaCard([{ text: "C" }, { text: "2", sub: true }, { text: "H" }, { text: "6", sub: true }]) },
+          { label: "Option B", svg: svgFormulaCard([{ text: "C" }, { text: "H" }, { text: "3", sub: true }]) },
+          { label: "Option C", svg: svgFormulaCard([{ text: "C" }, { text: "6", sub: true }, { text: "H" }, { text: "2", sub: true }]) },
+          { label: "Option D", svg: svgFormulaCard([{ text: "C" }, { text: "H" }, { text: "6", sub: true }]) }
+        ],
+        correct: 0,
+        explanation: "'Di-' means 2 carbons (C₂) and 'hexa-' means 6 hydrogens (H₆), giving C₂H₆."
+      },
+      {
+        id: 13,
+        topic: "Ionic vs. Covalent",
+        type: "classify",
+        prompt: "Classify each characteristic as IONIC or COVALENT.",
+        choices: ["Ionic", "Covalent"],
+        rows: [
+          { key: "r1", text: "may need Roman Numeral in the name", correct: "Ionic" },
+          { key: "r2", text: "involves 2 nonmetals", correct: "Covalent" },
+          { key: "r3", text: "electrons are exchanged (lost and gained)", correct: "Ionic" },
+          { key: "r4", text: "involves sharing of electrons", correct: "Covalent" }
+        ],
+        explanation: "Ionic compounds transfer electrons between metals and nonmetals (and use Roman numerals for transition metals). Covalent compounds share electrons between two nonmetals."
+      },
+      {
+        id: 14,
+        topic: "Ionic vs. Covalent",
+        type: "classify",
+        prompt: "Classify each characteristic as IONIC, COVALENT, or BOTH.",
+        choices: ["Ionic", "Covalent", "Both"],
+        rows: [
+          { key: "r1", text: "use prefixes in name to write the chemical formula", correct: "Covalent" },
+          { key: "r2", text: "name can end in '-ide'", correct: "Both" },
+          { key: "r3", text: "name can end in '-ate' or '-ite'", correct: "Ionic" }
+        ],
+        explanation: "Prefixes are used for covalent compounds; '-ate' and '-ite' indicate polyatomic ions (ionic). Both binary ionic and covalent compounds can end in '-ide'."
+      },
+      {
+        id: 15,
+        topic: "Electron Configuration",
+        type: "short-text",
+        prompt: "Name the neutral element with this orbital diagram.",
+        visual: svgOrbitalDiagram() + svgPeriodicTableReference(),
+        placeholder: "Enter element name or symbol...",
+        accept: ["nickel", "ni"],
+        displayAnswer: "Nickel (Ni)",
+        explanation: "Counting all electrons: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹ 3d⁹ = 28 electrons. Element 28 is Nickel (Ni)."
+      }
+    ];
+
+    // --- State Management ---
+    let currentIndex = 0;
+    const answers = new Array(questions.length).fill(null); // user's submitted answers
+    const checked = new Array(questions.length).fill(false);
+    const correctness = new Array(questions.length).fill(false);
+
+    // --- DOM References ---
+    const qBadge = document.getElementById('qBadge');
+    const qTopic = document.getElementById('qTopic');
+    const qPrompt = document.getElementById('qPrompt');
+    const qVisual = document.getElementById('qVisual');
+    const qOptions = document.getElementById('qOptions');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackText = document.getElementById('feedbackText');
+    const prevBtn = document.getElementById('prevBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
+    const quizSection = document.getElementById('quizSection');
+    const summarySection = document.getElementById('summarySection');
+    const finalScore = document.getElementById('finalScore');
+    const finalPercent = document.getElementById('finalPercent');
+    const finalMessage = document.getElementById('finalMessage');
+    const toggleReviewBtn = document.getElementById('toggleReviewBtn');
+    const reviewList = document.getElementById('reviewList');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const restartTopBtn = document.getElementById('restartTopBtn');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function updateHeader() {
+      const totalScore = correctness.filter(Boolean).length;
+      const totalChecked = checked.filter(Boolean).length;
+      const pct = Math.round((totalChecked / questions.length) * 100);
+      scoreDisplay.textContent = totalScore;
+      progressLabel.textContent = summarySection.classList.contains('hidden')
+        ? `Question ${currentIndex + 1} of ${questions.length}`
+        : `Completed ${questions.length} of ${questions.length}`;
+      progressPercent.textContent = `${pct}% Completed`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const isChecked = checked[currentIndex];
+      const saved = answers[currentIndex];
+
+      qBadge.textContent = `Question ${q.id}`;
+      qTopic.textContent = q.topic;
+      qPrompt.textContent = q.prompt;
+
+      if (q.visual) {
+        qVisual.innerHTML = q.visual;
+        qVisual.classList.remove('hidden');
+      } else {
+        qVisual.innerHTML = '';
+        qVisual.classList.add('hidden');
+      }
+
+      qOptions.innerHTML = '';
+
+      if (q.type === 'multi-numeric') {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+        q.fields.forEach(f => {
+          const val = saved ? (saved[f.key] || '') : '';
+          const fieldOk = isChecked && val.trim() === f.correct;
+          const borderClass = !isChecked
+            ? 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
+            : fieldOk
+              ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+              : 'border-rose-500 bg-rose-50 text-rose-900';
+
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">${f.label}</label>
+            <input type="number" data-field="${f.key}" value="${val}" ${isChecked ? 'disabled' : ''}
+              placeholder="?" class="w-full px-4 py-3 rounded-xl border text-lg font-bold outline-none focus:ring-2 transition ${borderClass}" />
+            ${isChecked && !fieldOk ? `<p class="text-xs font-semibold text-rose-600 mt-1">Correct: ${f.correct}</p>` : ''}
+          `;
+          grid.appendChild(wrap);
+        });
+        qOptions.appendChild(grid);
+      } else if (q.type === 'short-text') {
+        const val = saved || '';
+        const borderClass = !isChecked
+          ? 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
+          : correctness[currentIndex]
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+            : 'border-rose-500 bg-rose-50 text-rose-900';
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <input type="text" id="shortTextInput" value="${val}" ${isChecked ? 'disabled' : ''}
+            placeholder="${q.placeholder}" class="w-full sm:max-w-md px-4 py-3 rounded-xl border text-base sm:text-lg font-semibold outline-none focus:ring-2 transition ${borderClass}" />
+          ${isChecked && !correctness[currentIndex] ? `<p class="text-sm font-semibold text-rose-600 mt-2">Correct answer: ${q.displayAnswer}</p>` : ''}
+        `;
+        qOptions.appendChild(wrap);
+      } else if (q.type === 'mcq') {
+        q.options.forEach((opt, idx) => {
+          const isSelected = saved === idx;
+          let classes = 'border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40';
+          if (isChecked) {
+            if (idx === q.correct) {
+              classes = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+            } else if (isSelected && idx !== q.correct) {
+              classes = 'border-rose-500 bg-rose-50 text-rose-900';
+            } else {
+              classes = 'border-slate-200 bg-slate-50 text-slate-400';
+            }
+          } else if (isSelected) {
+            classes = 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-200';
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isChecked;
+          btn.className = `option-card w-full text-left px-4 py-3.5 rounded-xl border-2 font-semibold text-sm sm:text-base flex items-center gap-3 ${classes}`;
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border ${isSelected && !isChecked ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white border-slate-300 text-slate-600'}">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <span>${opt}</span>
+          `;
+          btn.addEventListener('click', () => {
+            answers[currentIndex] = idx;
+            renderQuestion();
+          });
+          qOptions.appendChild(btn);
+        });
+      } else if (q.type === 'svg-mcq') {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4';
+        q.options.forEach((opt, idx) => {
+          const isSelected = saved === idx;
+          let classes = 'border-slate-200 bg-white hover:border-indigo-400';
+          if (isChecked) {
+            if (idx === q.correct) {
+              classes = 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200';
+            } else if (isSelected && idx !== q.correct) {
+              classes = 'border-rose-500 bg-rose-50 ring-2 ring-rose-200';
+            } else {
+              classes = 'border-slate-200 bg-slate-50 opacity-60';
+            }
+          } else if (isSelected) {
+            classes = 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200';
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = isChecked;
+          btn.className = `option-card p-3 rounded-xl border-2 flex flex-col items-center gap-2 ${classes}`;
+          btn.innerHTML = `${opt.svg}<span class="text-xs font-bold text-slate-600">${opt.label}</span>`;
+          btn.addEventListener('click', () => {
+            answers[currentIndex] = idx;
+            renderQuestion();
+          });
+          grid.appendChild(btn);
+        });
+        qOptions.appendChild(grid);
+      } else if (q.type === 'classify') {
+        const list = document.createElement('div');
+        list.className = 'space-y-3';
+        q.rows.forEach(row => {
+          const val = saved ? (saved[row.key] || '') : '';
+          const rowOk = isChecked && val === row.correct;
+          const cardClass = !isChecked
+            ? 'border-slate-200 bg-slate-50/70'
+            : rowOk
+              ? 'border-emerald-400 bg-emerald-50'
+              : 'border-rose-400 bg-rose-50';
+
+          const item = document.createElement('div');
+          item.className = `p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${cardClass}`;
+          item.innerHTML = `
+            <div>
+              <p class="font-semibold text-slate-800 text-sm sm:text-base">${row.text}</p>
+              ${isChecked && !rowOk ? `<p class="text-xs font-bold text-rose-600 mt-1">Correct: ${row.correct}</p>` : ''}
+            </div>
+            <select data-row="${row.key}" ${isChecked ? 'disabled' : ''} class="sm:w-44 px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="">Select...</option>
+              ${q.choices.map(c => `<option value="${c}" ${val === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          `;
+          list.appendChild(item);
+        });
+        qOptions.appendChild(list);
+      }
+
+      // Feedback display
+      if (isChecked) {
+        const ok = correctness[currentIndex];
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = `mt-6 rounded-xl p-4 border fade-in ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+        feedbackIcon.innerHTML = ok
+          ? `<svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>`
+          : `<svg class="w-6 h-6 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>`;
+        feedbackTitle.textContent = ok ? 'Correct!' : 'Not quite right';
+        feedbackText.textContent = q.explanation;
+
+        checkBtn.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = currentIndex === questions.length - 1 ? 'View Results →' : 'Next Question →';
+      } else {
+        feedbackBox.classList.add('hidden');
+        checkBtn.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      updateHeader();
+    }
+
+    function checkCurrentAnswer() {
+      const q = questions[currentIndex];
+
+      if (q.type === 'multi-numeric') {
+        const inputs = qOptions.querySelectorAll('input[data-field]');
+        const obj = {};
+        let allFilled = true;
+        inputs.forEach(inp => {
+          obj[inp.dataset.field] = inp.value.trim();
+          if (inp.value.trim() === '') allFilled = false;
+        });
+        if (!allFilled) {
+          showToast('Please enter values for protons, neutrons, and electrons.');
+          return;
+        }
+        answers[currentIndex] = obj;
+        correctness[currentIndex] = q.fields.every(f => obj[f.key] === f.correct);
+      } else if (q.type === 'short-text') {
+        const inp = document.getElementById('shortTextInput');
+        const val = (inp ? inp.value : '').trim();
+        if (!val) {
+          showToast('Please type an answer before checking.');
+          return;
+        }
+        answers[currentIndex] = val;
+        correctness[currentIndex] = q.accept.includes(val.toLowerCase());
+      } else if (q.type === 'mcq' || q.type === 'svg-mcq') {
+        if (answers[currentIndex] === null) {
+          showToast('Please select an option before checking.');
+          return;
+        }
+        correctness[currentIndex] = answers[currentIndex] === q.correct;
+      } else if (q.type === 'classify') {
+        const selects = qOptions.querySelectorAll('select[data-row]');
+        const obj = {};
+        let allChosen = true;
+        selects.forEach(sel => {
+          obj[sel.dataset.row] = sel.value;
+          if (!sel.value) allChosen = false;
+        });
+        if (!allChosen) {
+          showToast('Please classify every characteristic before checking.');
+          return;
+        }
+        answers[currentIndex] = obj;
+        correctness[currentIndex] = q.rows.every(r => obj[r.key] === r.correct);
+      }
+
+      checked[currentIndex] = true;
+      renderQuestion();
+    }
+
+    function showSummary() {
+      quizSection.classList.add('hidden');
+      summarySection.classList.remove('hidden');
+      const totalScore = correctness.filter(Boolean).length;
+      const pct = Math.round((totalScore / questions.length) * 100);
+      finalScore.textContent = `${totalScore} / ${questions.length}`;
+      finalPercent.textContent = `${pct}%`;
+      if (pct >= 90) finalMessage.textContent = 'Outstanding!';
+      else if (pct >= 75) finalMessage.textContent = 'Great work!';
+      else if (pct >= 60) finalMessage.textContent = 'Solid effort!';
+      else finalMessage.textContent = 'Keep practicing!';
+      updateHeader();
+      buildReviewList();
+    }
+
+    function buildReviewList() {
+      reviewList.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const ok = correctness[idx];
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl border p-5 shadow-sm ${ok ? 'border-emerald-200' : 'border-rose-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              Q${q.id} • ${ok ? 'Correct' : 'Incorrect'}
+            </span>
+            <span class="text-xs font-semibold text-slate-400">${q.topic}</span>
+          </div>
+          <p class="font-bold text-slate-900 text-sm sm:text-base">${q.prompt}</p>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">${q.explanation}</p>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    function resetQuiz() {
+      currentIndex = 0;
+      answers.fill(null);
+      checked.fill(false);
+      correctness.fill(false);
+      summarySection.classList.add('hidden');
+      reviewList.classList.add('hidden');
+      toggleReviewBtn.textContent = 'Review All Answers';
+      quizSection.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Event Listeners ---
+    checkBtn.addEventListener('click', checkCurrentAnswer);
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    toggleReviewBtn.addEventListener('click', () => {
+      const hidden = reviewList.classList.contains('hidden');
+      reviewList.classList.toggle('hidden');
+      toggleReviewBtn.textContent = hidden ? 'Hide Review' : 'Review All Answers';
+    });
+
+    retakeBtn.addEventListener('click', resetQuiz);
+    restartTopBtn.addEventListener('click', resetQuiz);
+
+    // Initialize
+    renderQuestion();
+  </script>
+</body>
+</html>
